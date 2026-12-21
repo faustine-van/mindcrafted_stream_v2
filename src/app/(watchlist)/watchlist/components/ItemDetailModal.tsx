@@ -43,6 +43,8 @@ const STATUS_CONFIG: Record<WatchStatus, { color: string; dot: string }> = {
   },
 };
 
+const PLOT_PREVIEW_LENGTH = 220;
+
 function formatRuntime(minutes: number): string {
   if (!minutes) return "";
   const h = Math.floor(minutes / 60);
@@ -61,14 +63,15 @@ interface Props {
 }
 
 export function ItemDetailModal({ item, children, onUpdate, onDelete }: Props) {
-  const [open,       setOpen]       = useState(false);
-  const [status,     setStatus]     = useState<WatchStatus>(item.status);
-  const [rating,     setRating]     = useState(item.rating ?? 0);
-  const [favorite,   setFavorite]   = useState(item.favorite ?? false);
-  const [notes,      setNotes]      = useState(item.notes ?? "");
-  const [isSaving,   setIsSaving]   = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
+  const [open,          setOpen]          = useState(false);
+  const [status,        setStatus]        = useState<WatchStatus>(item.status);
+  const [rating,        setRating]        = useState(item.rating ?? 0);
+  const [favorite,      setFavorite]      = useState(item.favorite ?? false);
+  const [notes,         setNotes]         = useState(item.notes ?? "");
+  const [isSaving,      setIsSaving]      = useState(false);
+  const [isDeleting,    setIsDeleting]    = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [plotExpanded,  setPlotExpanded]  = useState(false);
 
   function handleOpenChange(val: boolean) {
     if (val) {
@@ -76,12 +79,14 @@ export function ItemDetailModal({ item, children, onUpdate, onDelete }: Props) {
       setRating(item.rating ?? 0);
       setFavorite(item.favorite ?? false);
       setNotes(item.notes ?? "");
+      setPlotExpanded(false);
+    } else {
+      setConfirmDelete(false);
     }
-    if (!val) setConfirmDelete(false);
     setOpen(val);
   }
 
-  /* ── Favorite toggle — persists immediately ── */
+  /* ── Favorite toggle: persists immediately ── */
   async function handleFavoriteToggle() {
     const next = !favorite;
     setFavorite(next);
@@ -89,7 +94,7 @@ export function ItemDetailModal({ item, children, onUpdate, onDelete }: Props) {
       const result = await updateWatchlistItem(item.id, { favorite: next });
       if (result?.error) throw new Error(result.error);
       onUpdate?.(item.id, { favorite: next });
-      toast.success(next ? "Added to favorites ♥" : "Removed from favorites");
+      toast.success(next ? "Added to favorites" : "Removed from favorites");
     } catch (err: any) {
       setFavorite(!next);
       toast.error(err.message || "Could not update favorite.");
@@ -104,7 +109,7 @@ export function ItemDetailModal({ item, children, onUpdate, onDelete }: Props) {
         status,
         rating,
         favorite,
-        notes,  // FIX: notes now included in every save
+        notes,
       });
       if (result?.error) throw new Error(result.error);
       onUpdate?.(item.id, { status, rating, favorite, notes });
@@ -117,7 +122,7 @@ export function ItemDetailModal({ item, children, onUpdate, onDelete }: Props) {
     }
   }
 
-  /* ── Delete ── */
+  /* ── Delete (two-step confirm) ── */
   async function handleDelete() {
     if (!confirmDelete) { setConfirmDelete(true); return; }
     setIsDeleting(true);
@@ -136,50 +141,82 @@ export function ItemDetailModal({ item, children, onUpdate, onDelete }: Props) {
 
   const cfg = STATUS_CONFIG[status];
 
-  // Save button is active when status, rating, or notes changed
   const hasChanges =
-    status  !== item.status       ||
-    rating  !== (item.rating ?? 0)||
-    notes   !== (item.notes ?? "");
+    status !== item.status ||
+    rating !== (item.rating ?? 0) ||
+    notes  !== (item.notes ?? "");
+
+  const plot = item.plot ?? "";
+  const plotIsLong = plot.length > PLOT_PREVIEW_LENGTH;
+  const plotText =
+    plotIsLong && !plotExpanded
+      ? `${plot.slice(0, PLOT_PREVIEW_LENGTH).trimEnd()}…`
+      : plot;
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>{children}</DialogTrigger>
 
-      <DialogContent
-        className="sm:max-w-4xl max-w-[calc(100%-2rem)] p-0 overflow-hidden border-border bg-card gap-0"
-        aria-describedby={undefined}
-        hideClose
-      >
-        <div className="grid sm:grid-cols-[280px_1fr] min-h-0">
+      {/*
+        Sizing is done with inline styles on purpose. shadcn's DialogContent
+        ships its own `sm:max-w-lg` and `grid` classes, and depending on how
+        your dialog.tsx merges classes they can win over Tailwind overrides.
+        Inline styles always win, so this works regardless.
 
-          {/* ── Left: Poster ── */}
-          <div className="relative bg-muted sm:min-h-[580px]">
-            {item.backdrop && (
-              <div
-                className="absolute inset-0 bg-cover bg-center opacity-20 blur-sm scale-110"
-                style={{ backgroundImage: `url(${item.backdrop})` }}
-              />
-            )}
+        Width:  up to 64rem, never wider than the screen minus 1rem each side.
+        Height: never taller than the visible viewport (dvh handles mobile
+                browser toolbars) minus 1rem each side.
+      */}
+      <DialogContent
+        className="p-0 gap-0 overflow-hidden border-border bg-card"
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          width: "min(64rem, calc(100vw - 1rem))",
+          maxWidth: "none",
+          maxHeight: "calc(100dvh - 1rem)",
+        }}
+        aria-describedby={undefined}
+      >
+        {/*
+          Mobile (<640px):  one column. The whole wrapper scrolls, poster is
+                            a banner on top, footer sticks to the bottom.
+          Tablet/desktop:   two columns. Wrapper does not scroll; only the
+                            right body scrolls, so header and footer stay put.
+        */}
+        <div
+          className="
+            flex-1 min-h-0 overflow-y-auto
+            sm:overflow-hidden sm:grid
+            sm:grid-cols-[220px_minmax(0,1fr)]
+            md:grid-cols-[260px_minmax(0,1fr)]
+            lg:grid-cols-[300px_minmax(0,1fr)]
+            sm:grid-rows-[minmax(0,1fr)]
+          "
+        >
+          {/* ── Poster column ── */}
+          <div className="relative h-56 sm:h-auto bg-muted overflow-hidden">
             {item.poster ? (
               <img
                 src={item.poster}
                 alt={item.title}
-                className="relative z-10 h-full w-full object-cover sm:absolute sm:inset-0"
+                className="absolute inset-0 h-full w-full object-cover object-top"
               />
             ) : (
-              <div className="relative z-10 h-full min-h-[220px] w-full flex items-center justify-center text-muted-foreground">
+              <div className="absolute inset-0 flex items-center justify-center text-muted-foreground">
                 {item.type === "tv"
                   ? <Tv className="h-14 w-14 opacity-30" />
                   : <Film className="h-14 w-14 opacity-30" />}
               </div>
             )}
-            <div className="absolute bottom-0 inset-x-0 h-24 bg-gradient-to-t from-card/80 to-transparent z-20 pointer-events-none" />
+
+            <div className="absolute bottom-0 inset-x-0 h-24 bg-gradient-to-t from-card/80 to-transparent pointer-events-none" />
+
             <button
               type="button"
               onClick={handleFavoriteToggle}
               className={`
-                absolute bottom-3 right-3 z-30
+                absolute bottom-3 right-3
                 h-9 w-9 rounded-full flex items-center justify-center
                 backdrop-blur-md border transition-all duration-200
                 ${favorite
@@ -188,21 +225,25 @@ export function ItemDetailModal({ item, children, onUpdate, onDelete }: Props) {
                 }
               `}
               aria-label={favorite ? "Remove from favorites" : "Add to favorites"}
+              aria-pressed={favorite}
             >
-              <Heart className={`h-4 w-4 transition-all duration-200 ${
-                favorite ? "fill-red-500 text-red-500 scale-110" : "text-white/80"
-              }`} />
+              <Heart
+                className={`h-4 w-4 transition-all duration-200 ${
+                  favorite ? "fill-red-500 text-red-500 scale-110" : "text-white/80"
+                }`}
+              />
             </button>
           </div>
 
-          {/* ── Right: Content ── */}
-          <div className="flex flex-col min-h-0">
+          {/* ── Content column ── */}
+          <div className="flex flex-col sm:min-h-0 sm:h-full">
 
-            {/* Header */}
-            <div className="px-6 pt-5 pb-4 border-b border-border/60">
-              <DialogTitle className="text-lg font-semibold leading-snug">
+            {/* Header (pr-12 keeps the title clear of the default close button) */}
+            <div className="px-5 sm:px-6 pt-5 pb-4 pr-12 border-b border-border/60">
+              <DialogTitle className="text-lg sm:text-xl font-semibold leading-snug">
                 {item.title}
               </DialogTitle>
+
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 text-[11px] text-muted-foreground">
                 <span className="flex items-center gap-1">
                   {item.type === "tv"
@@ -227,10 +268,14 @@ export function ItemDetailModal({ item, children, onUpdate, onDelete }: Props) {
                   </span>
                 )}
               </div>
+
               {item.genre && (
                 <div className="flex flex-wrap gap-1.5 mt-2.5">
                   {item.genre.split(",").map((g) => (
-                    <span key={g} className="inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-medium bg-muted text-muted-foreground">
+                    <span
+                      key={g}
+                      className="inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-medium bg-muted text-muted-foreground"
+                    >
                       {g.trim()}
                     </span>
                   ))}
@@ -238,52 +283,72 @@ export function ItemDetailModal({ item, children, onUpdate, onDelete }: Props) {
               )}
             </div>
 
-            {/* Scrollable body */}
-            <div className="flex-1 overflow-y-auto px-6 py-4 space-y-5">
+            {/* Body: scrolls on its own from sm upward */}
+            <div className="sm:flex-1 sm:min-h-0 sm:overflow-y-auto px-5 sm:px-6 py-4 space-y-5">
 
-              {/* Status */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Status</label>
-                <Select value={status} onValueChange={(v) => setStatus(v as WatchStatus)}>
-                  <SelectTrigger className="h-9 text-sm">
-                    <SelectValue>
-                      <span className="flex items-center gap-2">
-                        <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${cfg.dot}`} />
-                        {status}
-                      </span>
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {STATUS_OPTIONS.map((s) => {
-                      const c = STATUS_CONFIG[s];
-                      return (
-                        <SelectItem key={s} value={s}>
-                          <span className="flex items-center gap-2">
-                            <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${c.dot}`} />
-                            <span className={`text-sm ${c.color}`}>{s}</span>
-                          </span>
-                        </SelectItem>
-                      );
-                    })}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {/* Rating */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Your Rating</label>
-                <StarRating rating={rating} onChange={setRating} />
-              </div>
-
-              {/* Synopsis */}
-              {item.plot && (
+              {/* Status + Rating share a row once there is room */}
+              <div className="grid gap-5 md:grid-cols-2">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Synopsis</label>
-                  <p className="text-sm leading-relaxed text-foreground/80 line-clamp-4">{item.plot}</p>
+                  <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                    Status
+                  </label>
+                  <Select value={status} onValueChange={(v) => setStatus(v as WatchStatus)}>
+                    <SelectTrigger className="h-9 text-sm">
+                      <SelectValue>
+                        <span className="flex items-center gap-2">
+                          <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${cfg.dot}`} />
+                          {status}
+                        </span>
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      {STATUS_OPTIONS.map((s) => {
+                        const c = STATUS_CONFIG[s];
+                        return (
+                          <SelectItem key={s} value={s}>
+                            <span className="flex items-center gap-2">
+                              <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${c.dot}`} />
+                              <span className={`text-sm ${c.color}`}>{s}</span>
+                            </span>
+                          </SelectItem>
+                        );
+                      })}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                    Your Rating
+                  </label>
+                  <div className="h-9 flex items-center">
+                    <StarRating rating={rating} onChange={setRating} />
+                  </div>
+                </div>
+              </div>
+
+              {/* Synopsis with expand / collapse */}
+              {plot && (
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                    Synopsis
+                  </label>
+                  <p className="text-sm leading-relaxed text-foreground/80">
+                    {plotText}
+                  </p>
+                  {plotIsLong && (
+                    <button
+                      type="button"
+                      onClick={() => setPlotExpanded((v) => !v)}
+                      className="text-xs font-medium text-primary hover:underline underline-offset-2"
+                    >
+                      {plotExpanded ? "Show less" : "Read more"}
+                    </button>
+                  )}
                 </div>
               )}
 
-              {/* Notes — FIX: uncommented, initialized from item.notes, saved on handleSave */}
+              {/* Notes */}
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
                   Personal Notes
@@ -292,13 +357,12 @@ export function ItemDetailModal({ item, children, onUpdate, onDelete }: Props) {
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Add a note about this title…"
-                  rows={3}
-                  className="w-full rounded-xl border border-border bg-background/60 px-3 py-2.5 text-sm placeholder:text-muted-foreground/50 outline-none focus:ring-2 focus:ring-ring/40 resize-none transition-shadow"
+                  rows={4}
+                  className="w-full min-h-[96px] rounded-xl border border-border bg-background/60 px-3 py-2.5 text-sm placeholder:text-muted-foreground/50 outline-none focus:ring-2 focus:ring-ring/40 resize-y transition-shadow"
                 />
-                {/* Hint shown only when there are unsaved note changes */}
                 {notes !== (item.notes ?? "") && (
                   <p className="text-[10px] text-muted-foreground">
-                    Unsaved — click Save changes to keep.
+                    Unsaved. Click Save changes to keep.
                   </p>
                 )}
               </div>
@@ -317,9 +381,9 @@ export function ItemDetailModal({ item, children, onUpdate, onDelete }: Props) {
               )}
             </div>
 
-            {/* ── Footer actions ── */}
-            <div className="px-6 py-4 border-t border-border/60 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
+            {/* Footer: always visible (sticky on mobile, pinned on larger screens) */}
+            <div className="sticky bottom-0 bg-card border-t border-border/60 px-5 sm:px-6 pt-3 sm:pt-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2">
                 {confirmDelete ? (
                   <>
                     <span className="text-xs text-muted-foreground">Sure?</span>
@@ -329,7 +393,9 @@ export function ItemDetailModal({ item, children, onUpdate, onDelete }: Props) {
                       disabled={isDeleting}
                       className="h-9 px-3 rounded-lg bg-destructive text-destructive-foreground text-sm font-medium hover:bg-destructive/90 transition disabled:opacity-50 flex items-center gap-1.5"
                     >
-                      {isDeleting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+                      {isDeleting
+                        ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        : <Trash2 className="h-3.5 w-3.5" />}
                       {isDeleting ? "Removing…" : "Yes, remove"}
                     </button>
                     <button
