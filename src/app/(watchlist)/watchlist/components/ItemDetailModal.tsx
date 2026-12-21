@@ -147,13 +147,14 @@ export function ItemDetailModal({ item, children, onUpdate, onDelete }: Props) {
       <DialogTrigger asChild>{children}</DialogTrigger>
 
       <DialogContent
-        className="max-w-2xl p-0 overflow-hidden border-border bg-card gap-0"
+        className="sm:max-w-4xl max-w-[calc(100%-2rem)] p-0 overflow-hidden border-border bg-card gap-0"
         aria-describedby={undefined}
+        hideClose
       >
-        <div className="grid sm:grid-cols-[200px_1fr] min-h-0">
+        <div className="grid sm:grid-cols-[280px_1fr] min-h-0">
 
           {/* ── Left: Poster ── */}
-          <div className="relative bg-muted sm:min-h-[500px]">
+          <div className="relative bg-muted sm:min-h-[580px]">
             {item.backdrop && (
               <div
                 className="absolute inset-0 bg-cover bg-center opacity-20 blur-sm scale-110"

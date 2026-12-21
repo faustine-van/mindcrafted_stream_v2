@@ -24,11 +24,11 @@ const BASE_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://mindcrafted.stream"
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
   title: {
-    default: "Mindcrafted Stream — Your personal watchlist",
+    default: "Mindcrafted Stream. Your personal watchlist",
     template: "%s · Mindcrafted Stream",
   },
   description:
-    "A calm, focused watchlist for the movies and TV shows you love — and the ones still waiting their turn. Free, ad-free, and entirely yours.",
+    "A calm, focused watchlist for the movies and TV shows you love and the ones still waiting their turn. Free, ad-free, and entirely yours.",
     keywords: ["watchlist", "movies", "tv shows", "film tracker", "personal streaming"],
   authors: [{ name: "Mindcrafted Stream" }],
   openGraph: {
@@ -36,9 +36,9 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: BASE_URL,
     siteName: "Mindcrafted Stream",
-    title: "Mindcrafted Stream — Your personal watchlist",
+    title: "Mindcrafted Stream. Your personal watchlist",
     description:
-      "A calm, focused watchlist for the movies and TV shows you love — and the ones still waiting their turn.",
+      "A calm, focused watchlist for the movies and TV shows you love and the ones still waiting their turn.",
     images: [
       {
         url: "/og-image.png",   // add a 1200×630 image to /public
@@ -50,7 +50,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Mindcrafted Stream — Your personal watchlist",
+    title: "Mindcrafted Stream. Your personal watchlist",
     description: "A calm, focused watchlist for movies and TV shows.",
     images: ["/og-image.png"],
   },

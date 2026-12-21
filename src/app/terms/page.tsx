@@ -48,7 +48,7 @@ We will give reasonable notice before any major change that affects existing fun
     title: "Limitation of liability",
     body: `Mindcrafted Stream is a free service provided without warranty. To the maximum extent permitted by law, we are not liable for any indirect, incidental, or consequential damages arising from your use of the service.
 
-Our total liability to you for any claim arising from these terms shall not exceed the amount you paid us in the past twelve months — which, since the service is free, is zero.`,
+Our total liability to you for any claim arising from these terms shall not exceed the amount you paid us in the past twelve months which, since the service is free, is zero.`,
   },
   {
     title: "Termination",
@@ -109,9 +109,9 @@ export default function TermsPage() {
         </div>
 
         {/* Intro */}
-        <p className="text-base text-muted-foreground leading-relaxed mb-10 pb-10 border-b border-border">
+       <p className="text-base text-muted-foreground leading-relaxed mb-10 pb-10 border-b border-border">
           By using Mindcrafted Stream you agree to these terms. We've written them
-          in plain language — no legalese. If something's unclear, just ask.
+          in plain language, with no legalese. If something's unclear, just ask.
         </p>
 
         {/* Sections */}

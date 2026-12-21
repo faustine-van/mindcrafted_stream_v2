@@ -132,7 +132,7 @@ export default async function LandingPage() {
                   </span>
                 </h1>
                 <p className="text-base md:text-lg text-muted-foreground max-w-lg leading-relaxed mb-8">
-                  Jump back in — your watchlist is waiting. Browse what&apos;s
+                  Jump back in your watchlist is waiting. Browse what&apos;s
                   trending or pick up where you left off.
                 </p>
                 <div className="flex flex-wrap items-center gap-3 mb-12">
@@ -159,7 +159,7 @@ export default async function LandingPage() {
                 </h1>
                 <p className="text-base md:text-lg text-muted-foreground max-w-lg leading-relaxed mb-8">
                   Mindcrafted Stream is a calm, focused watchlist for the things
-                  you love watching — and the ones still waiting their turn.
+                  you love watching and the ones still waiting their turn.
                 </p>
                 <div className="flex flex-wrap items-center gap-3 mb-12">
                   <Link
@@ -291,7 +291,6 @@ export default async function LandingPage() {
               </Link>
             )}
           </div>
-          {/* Suspense wraps the async server component directly — no client wrapper */}
           <Suspense fallback={<TrendingSkeleton />}>
             <TrendingLoader isLoggedIn={isLoggedIn} existingIds={existingIds} />
           </Suspense>

@@ -1,8 +1,8 @@
 # Mindcrafted Stream
 
-> A calm, focused watchlist for the things you love watching — and the ones still waiting their turn.
+> A calm, focused watchlist for the things you love watching and the ones still waiting their turn.
 
-**Mindcrafted Stream** is a personal movie and TV show tracker built for film lovers who want a clean, distraction-free way to organize their viewing library. No social pressure, no algorithmic feeds — just your titles, your ratings, and your taste.
+**Mindcrafted Stream** is a personal movie and TV show tracker built for film lovers who want a clean, distraction-free way to organize their viewing library. No social pressure, no algorithmic feeds just your titles, your ratings, and your taste.
 
 [![Next.js](https://img.shields.io/badge/Next.js-15-black?style=flat&logo=next.js)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?style=flat&logo=typescript)](https://www.typescriptlang.org/)
@@ -19,9 +19,9 @@
 - Automatic poster, rating, and metadata fetching
 
 ### Three Simple Statuses
-- **Watching** — Currently in progress
-- **Watched** — Finished and done
-- **Want to Watch** — On your list
+- **Watching** - Currently in progress
+- **Watched** - Finished and done
+- **Want to Watch** - On your list
 
 ### Rate & Review
 - 1–5 star rating system
@@ -49,20 +49,20 @@
 ## Tech Stack
 
 ### Frontend
-- **[Next.js 15](https://nextjs.org/)** — React framework with App Router
-- **[TypeScript](https://www.typescriptlang.org/)** — Type safety
-- **[Tailwind CSS](https://tailwindcss.com/)** — Utility-first styling
-- **[shadcn/ui](https://ui.shadcn.com/)** — Headless UI components
-- **[Lucide Icons](https://lucide.dev/)** — Icon library
-- **[next-themes](https://github.com/pacocoursey/next-themes)** — Dark mode
+- **[Next.js 15](https://nextjs.org/)** - React framework with App Router
+- **[TypeScript](https://www.typescriptlang.org/)** - Type safety
+- **[Tailwind CSS](https://tailwindcss.com/)** - Utility-first styling
+- **[shadcn/ui](https://ui.shadcn.com/)** - Headless UI components
+- **[Lucide Icons](https://lucide.dev/)** - Icon library
+- **[next-themes](https://github.com/pacocoursey/next-themes)** - Dark mode
 
 ### Backend
-- **[Supabase](https://supabase.com/)** — Auth, database, and real-time
-- **[PostgreSQL](https://www.postgresql.org/)** — Database (via Supabase)
-- **[TMDB API](https://www.themoviedb.org/documentation/api)** — Movie & TV data
+- **[Supabase](https://supabase.com/)** - Auth, database, and real-time
+- **[PostgreSQL](https://www.postgresql.org/)** - Database (via Supabase)
+- **[TMDB API](https://www.themoviedb.org/documentation/api)** - Movie & TV data
 
 ### Deployment
-- **[Vercel](https://vercel.com/)** — Hosting and CI/CD
+- **[Vercel](https://vercel.com/)** - Hosting and CI/CD
 
 ---
 
@@ -141,34 +141,34 @@ src/
 ## Key Features Explained
 
 ### Watchlist Management
-- **Add items** — Search TMDB, select a title, set status and rating
-- **Update items** — Change status, rating, notes, or favorite status
-- **Delete items** — Remove titles from your library
-- **Optimistic updates** — UI updates instantly, syncs in background
+- **Add items** - Search TMDB, select a title, set status and rating
+- **Update items** - Change status, rating, notes, or favorite status
+- **Delete items** - Remove titles from your library
+- **Optimistic updates** - UI updates instantly, syncs in background
 
 ### Discover Page
-- **Trending** — Weekly trending movies and TV shows
-- **Genre browsing** — Explore by Action, Drama, Comedy, etc.
-- **Quick add** — Add titles directly from discover without leaving the page
+- **Trending** - Weekly trending movies and TV shows
+- **Genre browsing** - Explore by Action, Drama, Comedy, etc.
+- **Quick add** - Add titles directly from discover without leaving the page
 
 ### Recommendations
-- **Personalized** — Based on your favorites and highly-rated titles
-- **Smart filtering** — Excludes titles already in your library
-- **Weighted scoring** — Favorites count more than watched items
+- **Personalized** - Based on your favorites and highly-rated titles
+- **Smart filtering** - Excludes titles already in your library
+- **Weighted scoring** - Favorites count more than watched items
 
 ### Performance
-- **Virtualized grid** — Handles 1000+ items smoothly
-- **Optimized queries** — Parallel fetching, caching, and memoization
-- **Image optimization** — Lazy loading and responsive images
+- **Virtualized grid** - Handles 1000+ items smoothly
+- **Optimized queries** - Parallel fetching, caching, and memoization
+- **Image optimization** - Lazy loading and responsive images
 
 ---
 
 ## Authentication
 
 Supports multiple auth methods via Supabase:
-- **Email/Password** — Traditional signup and login
-- **Google OAuth** — One-click sign in with Google
-- **Password reset** — Email-based password recovery
+- **Email/Password** - Traditional signup and login
+- **Google OAuth** - One-click sign in with Google
+- **Password reset** - Email-based password recovery
 
 ---
 
@@ -224,8 +224,8 @@ Make sure to set these in your Vercel project settings:
 ### Supabase Configuration
 
 Update your Supabase project settings:
-- **Auth → URL Configuration** — Add your production domain
-- **Auth → Redirect URLs** — Add `https://yourdomain.com/auth/callback`
+- **Auth → URL Configuration** - Add your production domain
+- **Auth → Redirect URLs** - Add `https://yourdomain.com/auth/callback`
 
 ---
 
@@ -237,10 +237,10 @@ This project is open source and available under the [MIT License](LICENSE).
 
 ## Acknowledgments
 
-- **[TMDB](https://www.themoviedb.org/)** — Movie and TV data
-- **[Supabase](https://supabase.com/)** — Backend infrastructure
-- **[Vercel](https://vercel.com/)** — Hosting and deployment
-- **[shadcn/ui](https://ui.shadcn.com/)** — UI component library
+- **[TMDB](https://www.themoviedb.org/)** - Movie and TV data
+- **[Supabase](https://supabase.com/)** - Backend infrastructure
+- **[Vercel](https://vercel.com/)** - Hosting and deployment
+- **[shadcn/ui](https://ui.shadcn.com/)** - UI component library
 
 ---
 

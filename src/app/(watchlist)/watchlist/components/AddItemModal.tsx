@@ -96,7 +96,7 @@ export function AddItemModal({ open, onOpenChange, onAdded }: Props) {
       );
 
       if (res.status === 401) {
-        toast.error("Session expired — please refresh and log in again.");
+        toast.error("Session expired, please refresh and log in again.");
         return;
       }
 
@@ -128,7 +128,7 @@ export function AddItemModal({ open, onOpenChange, onAdded }: Props) {
       });
 
       if (res.status === 401) {
-        toast.error("Session expired — please refresh and log in again.");
+        toast.error("Session expired, please refresh and log in again.");
         return;
       }
 
@@ -265,7 +265,7 @@ export function AddItemModal({ open, onOpenChange, onAdded }: Props) {
             </div>
 
             <p className="text-xs text-center text-muted-foreground">
-              Powered by TMDB — the world's most comprehensive movie database
+              Powered by TMDB. The world's most comprehensive movie database
             </p>
 
             <div className="flex justify-end">
@@ -284,7 +284,7 @@ export function AddItemModal({ open, onOpenChange, onAdded }: Props) {
         {step === "results" && (
           <div className="space-y-3 py-2">
             <p className="text-xs text-muted-foreground">
-              {results.length} result{results.length !== 1 ? "s" : ""} — pick the one you want
+              {results.length} result{results.length !== 1 ? "s" : ""}, pick the one you want
             </p>
 
             <div className="space-y-2 max-h-[420px] overflow-y-auto pr-1">
