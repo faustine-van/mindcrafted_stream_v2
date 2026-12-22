@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { toDbStatus } from "@/lib/watchlist-utils";
+
 
 async function getAuthUser() {
   const supabase = await createClient();
@@ -81,6 +83,7 @@ export async function POST(request: NextRequest) {
       poster_small: poster_small ?? null,
       tmdb_rating: tmdb_rating ?? 0,
       watched: watched ?? false,
+      watch_status: toDbStatus(watched ? "Watched" : "Want to Watch"),
       favorite: favorite ?? false,
       rating: 0,
     })

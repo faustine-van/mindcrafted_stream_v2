@@ -21,6 +21,8 @@ interface TmdbResult {
   year: string;
   type: string;
   poster: string;
+  runtime?: number;
+  backdrop?: string;
   posterSmall: string;
   tmdbRating: number;
   plot: string;
@@ -137,6 +139,8 @@ export function AddItemModal({ open, onOpenChange, onAdded }: Props) {
         ...result,
         genre: detail.genre || result.genre,
         plot: detail.plot || result.plot,
+        runtime: detail.runtime ?? 0,
+        backdrop: detail.backdrop ?? "",
       });
       setStep("form");
     } catch {
@@ -162,6 +166,9 @@ export function AddItemModal({ open, onOpenChange, onAdded }: Props) {
       formData.set("year", selected.year ?? "");
       formData.set("plot", selected.plot ?? "");
       formData.set("poster", selected.poster ?? "");
+      formData.set("runtime", String(selected.runtime ?? 0));
+      formData.set("backdrop", selected.backdrop ?? "");
+      formData.set("poster_small", selected.posterSmall ?? "");
       formData.set("tmdb_rating", String(selected.tmdbRating ?? 0));
       formData.set("rating", String(rating));
       formData.set("favorite", String(favorite));
@@ -178,13 +185,13 @@ export function AddItemModal({ open, onOpenChange, onAdded }: Props) {
         status,
         rating,
         poster:      selected.poster    ?? "",
-        backdrop:    "",
         type:        searchType === "tv" ? "tv" : "movie",
         year:        selected.year      ?? "",
         plot:        selected.plot      ?? "",
         tmdb_id:     selected.tmdbId    ?? "",
-        runtime:     0,
         tmdb_rating: selected.tmdbRating ?? 0,
+        runtime:  selected.runtime  ?? 0,
+        backdrop: selected.backdrop ?? "",
         favorite,
       };
 

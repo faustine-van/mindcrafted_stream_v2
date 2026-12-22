@@ -1,13 +1,8 @@
 import { createClient } from '@/lib/supabase/server'
 import { WatchlistClient } from './components/WatchlistClient'
 import { fetchTrending } from '@/lib/tmdb'
-import type { WatchItem, WatchStatus } from '@/app/(watchlist)/watchlist/components/WatchCard'
-
-function mapStatus(status: string | null, watched: boolean): WatchStatus {
-  if (status === 'Watching') return 'Watching'
-  if (status === 'Watched' || watched) return 'Watched'
-  return 'Want to Watch'
-}
+import { rowToWatchItem } from '@/lib/watchlist-mappers'
+import type { WatchItem } from '@/app/(watchlist)/watchlist/components/WatchCard'
 
 function getGreeting(): string {
   const hour = new Date().getHours()
@@ -34,7 +29,6 @@ export default async function WatchlistPage() {
     user?.email?.split('@')[0] ??
     'there'
 
- 
   const [{ data: rows }, { data: watchlistRows }, trendingMovies] =
     await Promise.all([
       supabase
@@ -52,23 +46,7 @@ export default async function WatchlistPage() {
       fetchTrending('movie'),
     ])
 
-  const items: WatchItem[] = (rows ?? []).map((row) => ({
-    id:          row.id,
-    title:       row.title,
-    genre:       row.genre       ?? '',
-    status:      mapStatus(row.status, row.watched),
-    rating:      row.rating      ?? 0,
-    poster:      row.poster      ?? '',
-    backdrop:    row.backdrop    ?? '',
-    type:        row.type,
-    year:        row.year        ?? '',
-    plot:        row.plot        ?? '',
-    tmdb_id:     row.tmdb_id    ?? '',
-    runtime:     row.runtime     ?? 0,
-    tmdb_rating: row.tmdb_rating ?? 0,
-    favorite:    row.favorite    ?? false,
-    created_at:  row.created_at  ?? '',
-  }))
+  const items: WatchItem[] = (rows ?? []).map(rowToWatchItem)
 
   const existingIds = (watchlistRows ?? [])
     .map((r) => r.tmdb_id as string)
@@ -88,7 +66,7 @@ export default async function WatchlistPage() {
             {getGreeting()}, {displayName}
           </h1>
           <p className="text-muted-foreground mt-1 text-sm">
-            Your personal stream — curated.
+            Your personal stream, curated.
           </p>
         </div>
       </div>

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState, useMemo, useCallback, useRef } from "react";
-import type { WatchItem, WatchStatus } from "./WatchCard";
+import type { WatchItem } from "./WatchCard";
+import { rowToWatchItem, type WatchlistRow } from "@/lib/watchlist-mappers";
 
 export type ViewMode = "all" | "watching" | "watched" | "unwatched" | "favorites";
 export type SortOption =
@@ -11,10 +12,7 @@ export type SortOption =
   | "rating-desc" | "rating-asc"
   | "tmdb-rating-desc";
 
-function mapStatus(watched: boolean): WatchStatus {
-  if (watched) return "Watched";
-  return "Want to Watch";
-}
+
 
 /* ─────────────────────────────────────────
    localStorage helpers — safe (SSR + quota errors)
@@ -91,25 +89,8 @@ export function useWatchlist(initialItems: WatchItem[] = []) {
       setIsLoading(true);
       const res = await fetch("/api/watchlist", { credentials: "include" });
       if (!res.ok) return;
-      const rows: Record<string, unknown>[] = await res.json();
-      setItems(
-        rows.map((row) => ({
-          id:          row.id as string,
-          title:       row.title as string,
-          genre:       (row.genre as string)       ?? "",
-          status:      mapStatus(!!row.watched),
-          rating:      (row.rating as number)      ?? 0,
-          poster:      (row.poster as string)      ?? "",
-          backdrop:    (row.backdrop as string)    ?? "",
-          type:        row.type as "movie" | "tv",
-          year:        (row.year as string)        ?? "",
-          plot:        (row.plot as string)        ?? "",
-          tmdb_id:     (row.tmdb_id as string)     ?? "",
-          runtime:     (row.runtime as number)     ?? 0,
-          tmdb_rating: (row.tmdb_rating as number) ?? 0,
-          favorite:    (row.favorite as boolean)   ?? false,
-        }))
-      );
+      const rows = (await res.json()) as WatchlistRow[];
+      setItems(rows.map(rowToWatchItem));
     } catch (err) {
       console.error("Failed to fetch watchlist:", err);
     } finally {
