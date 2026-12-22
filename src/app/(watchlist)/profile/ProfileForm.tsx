@@ -207,7 +207,7 @@ export default function ProfileForm({ displayName, email, createdAt, stats }: Pr
           {/* Name + email + watchlist link */}
           <div className="flex items-end justify-between">
             <div>
-              <p className="font-serif text-xl font-semibold">{name || 'No name set'}</p>
+              <p className="text-xl font-semibold">{name || 'No name set'}</p>
               <p className="text-sm text-muted-foreground">{email}</p>
               {createdAt && (
                 <p className="text-xs text-muted-foreground mt-1">
