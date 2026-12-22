@@ -39,7 +39,7 @@ function Section({ icon: Icon, title, description, children, danger = false }: {
           <Icon className="h-4 w-4" />
         </div>
         <div>
-          <h2 className={`text-sm font-semibold ${danger ? 'text-destructive' : ''}`}>{title}</h2>
+          <h2 className={`text-sm font-semibold font-sans ${danger ? 'text-destructive' : ''}`}>{title}</h2>
           <p className="text-xs text-muted-foreground mt-0.5">{description}</p>
         </div>
       </div>
