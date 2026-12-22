@@ -32,7 +32,7 @@ export const features = [
   {
     icon: Bookmark,
     title: "Three simple statuses",
-    desc: "Watching, Watched, or Want to Watch — nothing more.",
+    desc: "Watching, Watched, or Want to Watch. Nothing more.",
   },
   {
     icon: Star,
@@ -59,14 +59,14 @@ export const howItWorksSteps = [
     num: "2",
     icon: Play,
     title: "Set its status",
-    desc: "Mark it Watching, Watched, or Want to watch. Update as you go — it takes one tap.",
+    desc: "Mark it Watching, Watched, or Want to watch. Update as you go. It takes one tap.",
     tag: null,
   },
   {
     num: "3",
     icon: CheckCircle2,
     title: "Rate & reflect",
-    desc: "Give it stars when you're done. Over time your library becomes a real record of your taste — not just a list.",
+    desc: "Give it stars when you're done. Over time your library becomes a real record of your taste not just a list.",
     tag: null,
   },
 ] as const;

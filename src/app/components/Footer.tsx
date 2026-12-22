@@ -17,7 +17,7 @@ export function Footer({ isLoggedIn }: Props) {
                 <Logo />
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                A calm, focused watchlist for the things you love watching — and the ones still waiting their turn.
+                A calm, focused watchlist for the things you love watching and the ones still waiting their turn.
               </p>
             </div>
             <div className="flex flex-wrap gap-8 sm:gap-12 text-xs text-muted-foreground">

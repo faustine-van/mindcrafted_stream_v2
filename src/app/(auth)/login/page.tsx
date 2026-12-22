@@ -55,11 +55,8 @@ export default function LoginPage() {
         <div className="absolute inset-0 bg-gradient-to-br from-black/80 via-black/50 to-black/70" />
         <div className="absolute inset-0" style={{ background: 'linear-gradient(135deg, rgba(109,40,217,0.35) 0%, transparent 60%)' }} />
 
-        <div className="relative z-10 flex items-center gap-2.5">
-          <div className="h-8 w-8 rounded-lg grid place-items-center" style={{ background: 'linear-gradient(135deg, #8B5CF6, #6D28D9)' }}>
-            <svg viewBox="0 0 64 64" className="h-5 w-5"><polygon points="24,18 24,46 48,32" fill="white"/></svg>
-          </div>
-          <span className="text-white font-semibold text-sm tracking-tight">Mindcrafted Stream</span>
+          <div className="relative z-10 flex items-center gap-2.5">
+          <Logo />
         </div>
 
         <div className="relative z-10 space-y-3">
